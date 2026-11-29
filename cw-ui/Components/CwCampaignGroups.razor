@@ -126,7 +126,7 @@
     {
         foreach (string file in new[] { "INI/Battle.ini", "INI/BattleFS.ini" })
         {
-            string path = Env.GamePath(file.Replace('/', Path.DirectorySeparatorChar));
+            string path = Env.GameContent(file.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path))
                 continue;
 

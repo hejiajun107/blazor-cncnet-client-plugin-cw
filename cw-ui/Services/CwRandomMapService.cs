@@ -36,7 +36,7 @@ public sealed class CwRandomMapService
 
     private string GeneratorDirectory => _env.GamePath("Resources", "RandomMapGenerator");
 
-    private string CustomMapsDirectory => _env.GamePath("Maps", "Custom");
+    private string CustomMapsDirectory => _env.GameContent("Maps", "Custom");
 
     /// <summary>已生成的随机地图（按编号排序），用于页面列表展示。</summary>
     public IReadOnlyList<string> ListGenerated()

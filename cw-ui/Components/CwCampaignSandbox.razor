@@ -390,11 +390,11 @@
     private IniDocument? LoadBattleIni()
     {
         // 与宿主一致：优先 INI/Battle.ini，缺失时回退 BattleFS.ini
-        string primary = Env.GamePath("INI", "Battle.ini");
+        string primary = Env.GameContent("INI", "Battle.ini");
         if (File.Exists(primary))
             return IniDocument.Load(primary);
 
-        string fallback = Env.GamePath("INI", "BattleFS.ini");
+        string fallback = Env.GameContent("INI", "BattleFS.ini");
         return File.Exists(fallback) ? IniDocument.Load(fallback) : null;
     }
 

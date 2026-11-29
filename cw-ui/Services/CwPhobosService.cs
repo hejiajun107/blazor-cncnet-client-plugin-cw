@@ -31,7 +31,7 @@ public sealed class CwPhobosService
             string definitions = _env.GamePath("Resources", "ClientDefinitions.ini");
             string? name = IniDocument.Load(definitions).Get("Settings", "SettingsFile");
 
-            return _env.GamePath(string.IsNullOrWhiteSpace(name) ? "RA2MD.ini" : name.Trim());
+            return _env.GameContent(string.IsNullOrWhiteSpace(name) ? "RA2MD.ini" : name.Trim());
         }
     }
 

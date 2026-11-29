@@ -42,7 +42,7 @@ public sealed class CwReShadeService
 
     public string TemplatePath => _env.PluginPath("Assets", "ReshadePreset.ini");
 
-    public string PresetPath => _env.GamePath(PresetFileName);
+    public string PresetPath => _env.GameContent(PresetFileName);
 
     public CwReShadeSettings Load()
     {
