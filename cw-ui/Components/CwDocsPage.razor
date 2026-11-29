@@ -1,0 +1,44 @@
+@page "/plugin/cw-ui/docs"
+@using BlazorCncnetClient.Infrastructure
+@inject ExtrasService Extras
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@* 资料库：在主菜单内以 iframe 打开文档站，另提供「在浏览器中打开」入口。 *@
+
+<main class="cw-docs">
+    <header class="cw-docs-bar">
+        <button type="button" class="mb-btn" @onclick="Back">‹ @CwText.T("Docs.Back", "返回")</button>
+        <div class="cw-docs-heading">
+            <span class="cw-docs-title">@CwText.T("Menu.Database", "资料库")</span>
+            <span class="cw-docs-en">DATABASE</span>
+        </div>
+        <div class="cw-docs-actions">
+            <button type="button" class="cw-docs-open" @onclick="OpenInBrowser">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6" />
+                    <path d="M20 4 10 14" />
+                    <path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
+                </svg>
+                <span>@CwText.T("Docs.OpenExternal", "在浏览器中打开")</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="cw-docs-frame">
+        <iframe src="@DocsUrl" title="@CwText.T("Menu.Database", "资料库")"></iframe>
+    </div>
+</main>
+
+@code {
+    /// <summary>旧客户端「资料库」(btnDatabase) 的文档站地址。</summary>
+    private const string DocsUrl = "http://doc.racw.top/";
+
+    private void Back() => Nav.NavigateTo("/menu");
+
+    private async Task OpenInBrowser()
+    {
+        if (Extras.OpenUrl(DocsUrl) is { } error)
+            await JS.InvokeVoidAsync("cncnet.toast", error, "err");
+    }
+}

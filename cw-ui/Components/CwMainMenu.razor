@@ -4,6 +4,7 @@
 @using BlazorCncnetClient.Infrastructure
 @inject ExtrasService Extras
 @inject Microsoft.JSInterop.IJSRuntime JS
+@inject NavigationManager Nav
 @* 主菜单贴片菜单（替换槽位 page.menu.list）：只负责外观与摆放，
    条目数据与点击回调均由宿主传入，行为（登录/路由/退出）不重复实现。
    另补回旧客户端自己加的入口：资料库（大贴片）+ QQ群 / 哔哩哔哩 / 创意工坊（外链按钮）。 *@
@@ -159,7 +160,7 @@
             column.Add(new TileCell { Pair = keys.ToArray() });
     }
 
-    /// <summary>插件自加的「资料库」大贴片键（宿主无此入口，点击由插件打开外部文档站）。</summary>
+    /// <summary>插件自加的「资料库」大贴片键（宿主无此入口，点击进入插件内的资料库页）。</summary>
     private const string DocsKey = "cw:docs";
 
     /// <summary>右下角退出贴片（嵌在底部网格最后一格，点击走宿主同一条退出逻辑）。</summary>
@@ -169,9 +170,12 @@
     {
         if (key.Equals(ExitKey, StringComparison.OrdinalIgnoreCase))
             return OnActivated.InvokeAsync("exit");
-        return key.Equals(DocsKey, StringComparison.OrdinalIgnoreCase)
-            ? OpenUrlAsync(DocsUrl)
-            : OnActivated.InvokeAsync(key);
+        if (key.Equals(DocsKey, StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/plugin/cw-ui/docs");
+            return Task.CompletedTask;
+        }
+        return OnActivated.InvokeAsync(key);
     }
 
     private RenderFragment RenderCell(TileCell cell)
@@ -207,9 +211,6 @@
         </button>;
         return fragment;
     }
-
-    /// <summary>老客户端「资料库」(btnDatabase) 打开的文档站。</summary>
-    private const string DocsUrl = "http://doc.racw.top/";
 
     /// <summary>旧客户端自带的外链按钮（原 XNA MainMenu.cs 的 btnQQ / btnBili / btnFactory，URL 与之一致）。</summary>
     private sealed record CwLink(string Key, string Label, string Url, string Icon);

@@ -7,8 +7,8 @@
 :root,
 :root[data-theme="inner"],
 :root[data-theme="ra"]{
-  --bg-0:#05080c;
-  --bg-1:#0a0f15;
+  --bg-0:#070b10;
+  --bg-1:#0d131a;
   --panel:rgba(16,22,29,.66);
 
   --line:rgba(186,203,220,.22);
@@ -41,11 +41,11 @@ html{color-scheme:dark}
 /* ── 2. 背景层：深空石墨底 + 银色金属极光与冷钢网格 ────────────── */
 body{
   background:
-    radial-gradient(120% 120% at 12% -10%,#161d25 0%,#0c1218 38%,#070b10 68%,#04070a 100%) fixed;
+    radial-gradient(120% 120% at 12% -10%,#1c242e 0%,#111821 38%,#0b1118 68%,#070c11 100%) fixed;
 }
 
 .aurora{
-  opacity:.42;
+  opacity:.48;
   background:
     radial-gradient(40% 40% at 20% 25%,rgba(150,180,205,.16),transparent),
     radial-gradient(45% 45% at 80% 15%,rgba(200,215,230,.14),transparent),
@@ -67,7 +67,7 @@ body{
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(200,218,235,.06) 4px);
 }
 
-.vig{box-shadow:inset 0 0 260px 80px rgba(0,0,0,.72)}
+.vig{box-shadow:inset 0 0 260px 80px rgba(0,0,0,.64)}
 
 #bg-canvas{opacity:.5}
 
@@ -886,3 +886,23 @@ input[type="radio"]{color-scheme:dark}
 .cw-cs-holo{z-index:4}
 .cw-cs-hint{z-index:4}
 .cw-cs-fb{z-index:5}
+
+/* ── 资料库（插件页：内部 iframe + 浏览器打开） ── */
+.cw-docs{min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:18px clamp(16px,3vw,44px) 22px}
+.cw-docs-bar{display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cw-docs-heading{display:flex;align-items:baseline;gap:10px;min-width:0}
+.cw-docs-title{font-size:19px;font-weight:600;letter-spacing:2px;color:#e8f6ff}
+.cw-docs-en{font-family:'Orbitron',var(--font-cn);font-size:10px;letter-spacing:2px;color:var(--text-3)}
+.cw-docs-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.cw-docs-open{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;cursor:pointer;
+  border:1px solid rgba(150,200,215,.42);background:rgba(160,200,220,.06);
+  color:#dff2ff;font-size:12.5px;letter-spacing:1px;transition:border-color .15s,color .15s,background .15s}
+.cw-docs-open:hover{border-color:rgba(190,230,242,.88);color:#fff;background:rgba(160,200,220,.13)}
+.cw-docs-open svg{width:14px;height:14px;flex:none}
+.cw-docs-frame{position:relative;flex:1 1 auto;min-height:0;border:1px solid var(--line);
+  background:rgba(6,10,14,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 18px 48px rgba(0,0,0,.45)}
+.cw-docs-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+
+/* 资料库页：屏蔽宿主悬浮顶栏，避免鼠标移到顶部时滑出并与本页按钮重叠 */
+body:has(.cw-docs) #hud-topbar,
+body:has(.cw-docs) .hud-peek{display:none!important}
