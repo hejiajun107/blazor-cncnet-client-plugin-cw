@@ -153,6 +153,109 @@
         }, Promise.resolve());
     }
 
+    /* 首页纵深视差：把鼠标位置换算成 -1..1 的 CSS 变量写到 :root，
+       由 plugin.css 的 .cw-mm-col / .stage::after 消费。
+       只在主菜单（存在 .cw-menu）时更新，其它页面直接跳过；rAF 节流。 */
+    function initDepthParallax() {
+        var root = document.documentElement;
+        if (window.matchMedia) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        }
+
+        var pending = false;
+        var mx = 0;
+        var my = 0;
+
+        function apply() {
+            pending = false;
+            if (!document.querySelector('.cw-menu')) return;
+            root.style.setProperty('--cw-px', mx.toFixed(3));
+            root.style.setProperty('--cw-py', my.toFixed(3));
+        }
+
+        document.addEventListener('mousemove', function (e) {
+            mx = (e.clientX / window.innerWidth) * 2 - 1;
+            my = (e.clientY / window.innerHeight) * 2 - 1;
+            if (!pending) {
+                pending = true;
+                window.requestAnimationFrame(apply);
+            }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', function () {
+            mx = 0;
+            my = 0;
+            apply();
+        });
+    }
+
+    /* 背景浮尘：一层缓慢上浮的微粒，只在主菜单显示；
+       canvas 固定铺满视口且不拦截鼠标，粒子数量固定、开销很小。 */
+    function initDust() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var canvas = document.createElement('canvas');
+        canvas.id = 'cw-dust';
+        canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.6';
+        document.body.appendChild(canvas);
+
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+        var count = 46;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (var i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random(),
+                y: Math.random(),
+                r: Math.random() * 1.4 + 0.4,
+                v: Math.random() * 0.00012 + 0.00004,
+                phase: Math.random() * Math.PI * 2,
+                alpha: Math.random() * 0.45 + 0.15
+            });
+        }
+
+        function frame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (document.querySelector('.cw-menu')) {
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    p.y -= p.v;
+                    if (p.y < -0.02) {
+                        p.y = 1.02;
+                        p.x = Math.random();
+                    }
+                    var x = (p.x + Math.sin(p.phase + p.y * 6) * 0.012) * canvas.width;
+                    var y = p.y * canvas.height;
+                    ctx.fillStyle = 'rgba(190,228,250,' + p.alpha + ')';
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            window.requestAnimationFrame(frame);
+        }
+
+        window.requestAnimationFrame(frame);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            initDepthParallax();
+            initDust();
+        });
+    } else {
+        initDepthParallax();
+        initDust();
+    }
+
     window.cwUi = {
         ping: function () { },
         showTips: showTips,

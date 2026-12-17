@@ -906,3 +906,317 @@ input[type="radio"]{color-scheme:dark}
 /* 资料库页：屏蔽宿主悬浮顶栏，避免鼠标移到顶部时滑出并与本页按钮重叠 */
 body:has(.cw-docs) #hud-topbar,
 body:has(.cw-docs) .hud-peek{display:none!important}
+
+/* ── 背景增强（保留）：透视地台 + 全息屏视频壳 + 四周压暗 ─────────
+   只挂在 .stage / .viewport 的伪元素上，不改宿主 DOM，也不动菜单排布。
+   鼠标视差变量 --cw-px / --cw-py 由 cw-overlay.js 写到 :root。 */
+.stage{overflow:hidden;isolation:isolate;perspective:1200px;perspective-origin:50% 62%}
+
+/* 远景：地平线辉光 + 四周压暗，让视频与贴片浮起来 */
+.stage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(58% 42% at 50% 96%,rgba(104,178,214,.24),transparent 72%),
+    linear-gradient(to top,rgba(126,196,230,.14),transparent 22%),
+    radial-gradient(92% 74% at 50% 52%,transparent 44%,rgba(2,6,10,.55) 100%);
+}
+
+/* 透视地台：铺在视频下缘与底栏之间，缓慢向前流动。
+   WebView2 下 perspective() 写进 transform 会让伪元素不渲染，所以透视放在 .stage 上。 */
+.stage::after{
+  content:"";
+  position:absolute;
+  left:-24vw;
+  right:-24vw;
+  bottom:44px;
+  height:30vh;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(150,214,240,.34) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(150,214,240,.34) 1px,transparent 1px);
+  background-size:56px 56px,56px 56px;
+  transform:rotateX(74deg) translate3d(calc(var(--cw-px, 0) * 22px),0,0);
+  transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 42%,transparent 88%);
+  mask-image:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 42%,transparent 88%);
+  opacity:.42;
+  animation:cw-floor-drift 18s linear infinite;
+}
+@keyframes cw-floor-drift{
+  from{background-position:0 0,0 0}
+  to{background-position:0 56px,0 0}
+}
+
+/* 视频下方地面光池 */
+.stage .left::after{
+  content:"";
+  position:absolute;
+  left:4%;
+  right:4%;
+  bottom:22px;
+  height:76px;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(130,205,240,.42),rgba(60,120,160,.16) 45%,transparent 72%);
+  filter:blur(10px);
+}
+
+/* 视频区全息屏：内侧亮边 + 冷光内发光 + 底部压暗 */
+.stage .viewport{
+  border-color:rgba(170,216,238,.34);
+  -webkit-box-reflect:below 0 linear-gradient(transparent 64%,rgba(130,200,235,.22));
+  box-shadow:
+    inset 0 0 0 1px rgba(212,244,255,.10),
+    inset 0 0 70px -26px rgba(134,206,240,.45),
+    inset 0 -52px 64px -52px rgba(0,0,0,.95);
+}
+.stage .viewport::before{
+  content:"";
+  position:absolute;
+  inset:10px;
+  z-index:2;
+  pointer-events:none;
+  --cw-vb:rgba(206,240,255,.42);
+  background:
+    linear-gradient(var(--cw-vb),var(--cw-vb)) left 0 top 0 / 22px 1px no-repeat,
+    linear-gradient(var(--cw-vb),var(--cw-vb)) left 0 top 0 / 1px 22px no-repeat,
+    linear-gradient(var(--cw-vb),var(--cw-vb)) right 0 bottom 0 / 22px 1px no-repeat,
+    linear-gradient(var(--cw-vb),var(--cw-vb)) right 0 bottom 0 / 1px 22px no-repeat;
+  opacity:.55;
+}
+.stage .viewport::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(150,214,244,.10),transparent 20%),
+    linear-gradient(0deg,rgba(0,0,0,.55),transparent 26%),
+    linear-gradient(112deg,transparent 40%,rgba(198,238,255,.10) 50%,transparent 60%);
+  background-size:100% 100%,100% 100%,240% 100%;
+  background-position:0 0,0 0,-70% 0;
+  animation:cw-screen-sheen 18s ease-in-out infinite;
+}
+@keyframes cw-screen-sheen{
+  0%,72%{background-position:0 0,0 0,-70% 0}
+  100%{background-position:0 0,0 0,170% 0}
+}
+
+/* 系统要求减弱动态效果：停掉地台流动与玻璃反光 */
+@media (prefers-reduced-motion:reduce){
+  .stage::after,.stage .viewport::after{animation:none}
+}
+
+/* ════════════════════════════════════════════════════════════════
+   质感增强 A / B / C —— 只改外观，不动排布
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── A. 贴片材质：拉丝金属 + 顶部受光 + 底部暗部 + 板材厚度 ───────── */
+.cw-mm-tile{
+  border:1px solid rgba(160,206,224,.42);
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 92% at 0% 0%, rgba(210,240,255,.16), transparent 58%),
+    linear-gradient(180deg, rgba(58,88,110,.54), rgba(8,16,25,.62));
+  box-shadow:
+    inset 0 1px 0 rgba(242,254,255,.36),
+    inset 1px 0 0 rgba(242,254,255,.12),
+    inset 0 -20px 28px -24px rgba(0,0,0,.95),
+    0 3px 0 rgba(4,10,16,.90),
+    0 12px 22px -12px rgba(0,0,0,.80),
+    0 26px 44px -24px rgba(0,0,0,.90);
+  transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .2s,background .2s,box-shadow .2s;
+}
+.cw-mm-tile:hover:not(:disabled){
+  transform:translate3d(0,-3px,0);
+  border-color:rgba(200,236,248,.90);
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 92% at 0% 0%, rgba(224,246,255,.22), transparent 58%),
+    linear-gradient(180deg, rgba(72,108,132,.60), rgba(10,22,34,.64));
+  box-shadow:
+    inset 0 1px 0 rgba(250,255,255,.42),
+    inset 1px 0 0 rgba(250,255,255,.16),
+    inset 0 -20px 28px -24px rgba(0,0,0,.95),
+    0 4px 0 rgba(4,10,16,.90),
+    0 18px 28px -14px rgba(0,0,0,.85),
+    0 36px 56px -26px rgba(0,0,0,.95),
+    0 0 28px -8px rgba(150,215,245,.30);
+}
+
+/* 四角角标：强化面板轮廓（不裁角，避免把落影裁掉） */
+.cw-mm-tile::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  --cw-br:rgba(214,242,255,.60);
+  background:
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 top 0 / 12px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 top 0 / 1px 12px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 top 0 / 12px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 top 0 / 1px 12px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 bottom 0 / 12px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 bottom 0 / 1px 12px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 bottom 0 / 12px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 bottom 0 / 1px 12px no-repeat;
+  opacity:.28;
+  transition:opacity .2s;
+}
+.cw-mm-tile:hover:not(:disabled)::before{opacity:.9}
+
+/* 悬停边框流光：一道冷光沿边框绕行（mask 只留 1px 边框） */
+@property --cw-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.cw-mm-tile::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:1px;
+  pointer-events:none;
+  background:conic-gradient(from var(--cw-a),transparent 0 76%,rgba(200,240,255,.80) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  transition:opacity .25s;
+}
+.cw-mm-tile:hover:not(:disabled)::after{
+  opacity:1;
+  animation:cw-tile-orbit 2.6s linear infinite;
+}
+@keyframes cw-tile-orbit{to{--cw-a:360deg}}
+
+/* 退出贴片：保持危险色，不被上面的悬停样式盖掉 */
+.cw-mm-tile.danger:hover{
+  border-color:rgba(255,124,112,.85);
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg,rgba(96,44,40,.52),rgba(30,12,12,.46));
+  box-shadow:
+    inset 0 1px 0 rgba(255,214,206,.30),
+    0 4px 0 rgba(16,6,6,.9),
+    0 18px 28px -14px rgba(0,0,0,.85),
+    0 0 18px -6px rgba(255,92,80,.30);
+}
+
+/* ── B. 面板底板：极淡玻璃 + 顶部光带，让整组贴片有归属感 ─────────── */
+.panel:has(.cw-menu){
+  background:linear-gradient(180deg,rgba(20,31,42,.40),rgba(6,11,17,.26));
+  border:1px solid rgba(160,206,224,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(236,250,255,.10),
+    inset 0 0 40px -24px rgba(150,215,245,.25),
+    0 34px 60px -44px rgba(0,0,0,.85);
+  -webkit-backdrop-filter:blur(6px) saturate(112%);
+  backdrop-filter:blur(6px) saturate(112%);
+}
+.panel:has(.cw-menu)::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:8%;
+  right:8%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,240,255,.70),transparent);
+  animation:none;
+}
+
+/* ── C. 背景氛围：地平线雾气 + 视频暗角与扫描线 ───────────────────── */
+.stage::before{
+  background:
+    radial-gradient(58% 42% at 50% 96%,rgba(104,178,214,.24),transparent 72%),
+    linear-gradient(to top,rgba(140,200,235,.10),transparent 36%),
+    radial-gradient(92% 74% at 50% 52%,transparent 44%,rgba(2,6,10,.55) 100%);
+}
+.stage .viewport::after{
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),
+    radial-gradient(120% 120% at 50% 50%,transparent 56%,rgba(0,0,0,.58) 100%),
+    linear-gradient(180deg,rgba(150,214,244,.10),transparent 20%),
+    linear-gradient(0deg,rgba(0,0,0,.55),transparent 26%),
+    linear-gradient(112deg,transparent 40%,rgba(198,238,255,.10) 50%,transparent 60%);
+  background-size:100% 3px,100% 100%,100% 100%,100% 100%,240% 100%;
+  background-position:0 0,0 0,0 0,0 0,-70% 0;
+}
+
+/* 系统要求减弱动态效果：停掉边框流光 */
+@media (prefers-reduced-motion:reduce){
+  .cw-mm-tile:hover:not(:disabled)::after{animation:none}
+}
+
+/* ── A2. 外链按钮（QQ群 / 哔哩哔哩 / 创意工坊）：与贴片同款材质 ────── */
+.cw-mm-link{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(160,206,224,.36);
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 120% at 0% 0%, rgba(210,240,255,.12), transparent 60%),
+    linear-gradient(180deg, rgba(46,72,92,.46), rgba(8,16,25,.52));
+  box-shadow:
+    inset 0 1px 0 rgba(242,254,255,.26),
+    inset 0 -14px 20px -18px rgba(0,0,0,.90),
+    0 2px 0 rgba(4,10,16,.90),
+    0 10px 18px -12px rgba(0,0,0,.80);
+  transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .2s,background .2s,box-shadow .2s,color .2s;
+}
+.cw-mm-link:hover{
+  color:#f2fbff;
+  transform:translate3d(0,-2px,0);
+  border-color:rgba(200,236,248,.88);
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 120% at 0% 0%, rgba(224,246,255,.18), transparent 60%),
+    linear-gradient(180deg, rgba(62,96,118,.56), rgba(10,22,34,.56));
+  box-shadow:
+    inset 0 1px 0 rgba(250,255,255,.34),
+    inset 0 -14px 20px -18px rgba(0,0,0,.90),
+    0 3px 0 rgba(4,10,16,.90),
+    0 14px 22px -14px rgba(0,0,0,.85),
+    0 0 20px -6px rgba(150,215,245,.26);
+}
+.cw-mm-link::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  --cw-br:rgba(214,242,255,.55);
+  background:
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 top 0 / 8px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 top 0 / 1px 8px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 top 0 / 8px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 top 0 / 1px 8px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 bottom 0 / 8px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) left 0 bottom 0 / 1px 8px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 bottom 0 / 8px 1px no-repeat,
+    linear-gradient(var(--cw-br),var(--cw-br)) right 0 bottom 0 / 1px 8px no-repeat;
+  opacity:.26;
+  transition:opacity .2s;
+}
+.cw-mm-link:hover::before{opacity:.85}
+.cw-mm-link::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:1px;
+  pointer-events:none;
+  background:conic-gradient(from var(--cw-a),transparent 0 76%,rgba(200,240,255,.80) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  transition:opacity .25s;
+}
+.cw-mm-link:hover::after{
+  opacity:1;
+  animation:cw-tile-orbit 2.6s linear infinite;
+}
+@media (prefers-reduced-motion:reduce){
+  .cw-mm-link:hover::after{animation:none}
+}
