@@ -15,8 +15,7 @@
     }, true);
 
     var root = null;
-    var tipsBox = null;
-    var tipsText = null;
+    var tipsBox = null;    var tipsText = null;
     var tipsTimer = null;
     var tips = [];
     var tipsIndex = 0;
@@ -197,8 +196,8 @@
 
         var canvas = document.createElement('canvas');
         canvas.id = 'cw-dust';
-        canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.6';
-        document.body.appendChild(canvas);
+        // 挂在 .stage 里（夹在全屏视频与菜单面板之间）；挂 body 会被宿主应用根节点的层叠上下文盖住
+        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.6';
 
         var ctx = canvas.getContext('2d');
         var particles = [];
@@ -223,22 +222,29 @@
         }
 
         function frame() {
+            var host = document.querySelector('.stage');
+            if (!host || !document.querySelector('.cw-menu')) {
+                if (canvas.parentElement) canvas.parentElement.removeChild(canvas);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                window.requestAnimationFrame(frame);
+                return;
+            }
+            if (canvas.parentElement !== host) host.appendChild(canvas);
+
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (document.querySelector('.cw-menu')) {
-                for (var i = 0; i < particles.length; i++) {
-                    var p = particles[i];
-                    p.y -= p.v;
-                    if (p.y < -0.02) {
-                        p.y = 1.02;
-                        p.x = Math.random();
-                    }
-                    var x = (p.x + Math.sin(p.phase + p.y * 6) * 0.012) * canvas.width;
-                    var y = p.y * canvas.height;
-                    ctx.fillStyle = 'rgba(190,228,250,' + p.alpha + ')';
-                    ctx.beginPath();
-                    ctx.arc(x, y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.y -= p.v;
+                if (p.y < -0.02) {
+                    p.y = 1.02;
+                    p.x = Math.random();
                 }
+                var x = (p.x + Math.sin(p.phase + p.y * 6) * 0.012) * canvas.width;
+                var y = p.y * canvas.height;
+                ctx.fillStyle = 'rgba(190,228,250,' + p.alpha + ')';
+                ctx.beginPath();
+                ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                ctx.fill();
             }
             window.requestAnimationFrame(frame);
         }

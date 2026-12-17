@@ -1220,3 +1220,9 @@ body:has(.cw-docs) .hud-peek{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .cw-mm-link:hover::after{animation:none}
 }
+
+/* 菜单面板压在背景画布（全息地台/浮尘，z-index:0）之上 */
+.stage .panel{position:relative;z-index:2}
+
+/* 背景画布（全息地台 / 浮尘，z-index:0）垫在视频框之下，菜单面板之上保持 z-index:2 */
+.stage .left{position:relative;z-index:1}

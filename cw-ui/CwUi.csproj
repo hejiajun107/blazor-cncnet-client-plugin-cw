@@ -55,6 +55,8 @@
     <Content Include="plugin.ini" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="plugin.css" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="cw-overlay.js" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 首页全息地台场景脚本（three.js 由 cw-overlay.js 按需加载） -->
+    <Content Include="cw-home-scene.js" CopyToOutputDirectory="PreserveNewest" />
     <!-- 战役全息沙盘脚本与本地 three.js（随插件分发，禁止 CDN） -->
     <Content Include="cw-campaign-sandbox.js" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\three.min.js" CopyToOutputDirectory="PreserveNewest" />

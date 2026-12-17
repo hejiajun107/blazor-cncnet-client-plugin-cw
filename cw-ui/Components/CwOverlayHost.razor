@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject CwTipService TipService
 @inject CwStartupUpdateGate UpdateGate
+@inject CwEnvironment Env
 @implements IDisposable
 
 @*
@@ -17,6 +18,7 @@
     private DotNetObjectReference<CwOverlayHost>? _self;
     private bool _jsReady;
     private bool _updateStarted;
+    private bool _sceneStarted;
 
     protected override void OnInitialized()
     {
@@ -35,10 +37,36 @@
 
         await ApplyRouteAsync();
 
+        if (!_sceneStarted)
+        {
+            _sceneStarted = true;
+            await StartSceneAsync();
+        }
+
         if (!_updateStarted)
         {
             _updateStarted = true;
             _ = CheckUpdateAsync();
+        }
+    }
+
+    /// <summary>
+    /// 启动首页全息地台：本地 three.js + 场景脚本（禁止 CDN），按需加载且幂等。
+    /// WebGL 不可用或脚本加载失败时静默放弃，不影响菜单本身。
+    /// </summary>
+    private async Task StartSceneAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "cwUi.loadScripts",
+                Env.AssetUrl("Assets/three.min.js"),
+                Env.AssetUrl("cw-home-scene.js"));
+            await JS.InvokeVoidAsync("cwHomeScene.start");
+        }
+        catch (JSException)
+        {
+            // 脚本尚未就绪或 WebGL 不可用，忽略即可。
         }
     }
 
